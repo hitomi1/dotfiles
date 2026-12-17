@@ -44,13 +44,15 @@ zinit ice depth=1; zinit light romkatv/powerlevel10k
 # zsh-completions must load before compinit
 zinit light zsh-users/zsh-completions
 
-# Load completions (with 24h cache to speed up startup)
+# Load completions (rebuild the dump at most once every 24h)
 autoload -Uz compinit
-if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
-  compinit
+_zcompdump_fresh=( ${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24) )
+if (( $#_zcompdump_fresh )); then
+  compinit -C   # dump under 24h old: skip the scan for new completion functions
 else
-  compinit -C
+  compinit      # missing or stale: full rebuild
 fi
+unset _zcompdump_fresh
 
 zinit cdreplay -q
 
@@ -128,4 +130,4 @@ alias claude-yolo='claude --dangerously-skip-permissions'
 # Added by LM Studio CLI (lms)
 export PATH="$PATH:/Users/hitomi/.lmstudio/bin"
 # End of LM Studio CLI section
-
+eval "$(mise activate zsh)"
